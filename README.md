@@ -1,20 +1,22 @@
 # MAS-Steer
 
-MAS-Steer is a Rust-based multi-agent search engine for steering interventions in frozen language models. Instead of fine-tuning a model, it discovers small, targeted edits to internal activations—such as residual-stream pushes or neuron-level adjustments—that shift behavior along a desired axis while a separate adversarial arena tries to break the edit.
-
-The system is built around a self-adversarial loop:
-
-1. **Generate tasks.** A challenger creates prompt families (sentiment, facts, refusals, tone, etc.).
-2. **Search interventions.** A genetic algorithm explores combinations of layer, site, mode, and strength.
-3. **Score with damage control.** Every candidate is graded on the target behavior *and* on how much it degrades control prompts, plus an optional KL-divergence-style damage budget.
-4. **Archive winners.** The best interventions are saved as replayable JSON artifacts.
+MAS-Steer is a Rust workspace that searches for small edits to the internal activations of a frozen language model, instead of retraining the model. Each candidate edit is scored against the behavior it is supposed to change and against how much it damages unrelated behavior.
 
 This repository implements the system described in the paper at
 [neuronengineering.dev/papers/mas-steer/](https://neuronengineering.dev/papers/mas-steer/).
 
-## Why this matters
+## What it does
 
-Mechanistic interpretability has shown that language models represent concepts as directions in their residual streams and as individual neurons in their MLP layers. Pushing these directions changes behavior without any gradient updates. MAS-Steer automates the discovery of such pushes across layers and sites, using adversarial selection to keep the model useful while steering it.
+The workspace runs a loop with four parts:
+
+1. **Task generation.** A challenger produces prompt families (for example sentiment, factual recall, refusals, tone).
+2. **Candidate search.** A genetic algorithm, meaning a search that keeps the best candidates, mutates them, and repeats, explores combinations of layer, intervention site, mode, and strength.
+3. **Scoring.** Each candidate is graded on the target behavior and on how much it degrades control prompts, with a damage budget that limits how far the model's output distribution may move (measured with Kullback-Leibler divergence, a measure of distance between two probability distributions).
+4. **Checkpoints.** Surviving candidates are written out as JSON artifacts that can be replayed later.
+
+## Background
+
+Mechanistic interpretability is the study of what individual parts of a model compute. In practice it has found that concepts are often represented as directions in the residual stream (the running activation vector passed between transformer layers) and as individual neurons in the MLP (multilayer perceptron, the feed-forward block in each layer). Scaling a direction or a neuron's output changes behavior without any gradient updates. MAS-Steer automates the search over those sites and scales, and uses adversarial selection so the model stays useful while it is being steered.
 
 ## Crates
 
@@ -24,6 +26,10 @@ Mechanistic interpretability has shown that language models represent concepts a
 | `arena` | Task families, challenger prompt generation, fitness scoring |
 | `agent` | Genetic search loop, population variation, parallel evaluation |
 | `mas-steer-cli` | Command-line interface (`mas_steer`) |
+
+## Prerequisites
+
+Rust 1.75 or newer, as pinned by `rust-version` in `Cargo.toml`. The audit checks below need `cargo-audit` and `cargo-deny` installed as well.
 
 ## Build
 
@@ -104,12 +110,12 @@ cargo audit
 cargo deny check
 ```
 
-## Security
+`cargo deny` reads its rules from `deny.toml`. `AGENTS.md` is a guidance file for contributors and coding agents working in this repository.
 
-See `reports/adversarial-mas-steer-2026-11-01.md` for the latest adversarial
-security review. Security issues should be reported to
-hello@neuronengineering.dev.
+## Safety and security
+
+See `SAFETY.md` for the safety discussion and `SECURITY.md` for how to report a vulnerability. The `reports/` directory holds adversarial review write-ups, including `reports/adversarial-mas-steer-2026-11-01.md`. Security issues can also be reported to hello@neuronengineering.dev.
 
 ## License
 
-MIT — see `LICENSE`.
+MIT. See `LICENSE`.
