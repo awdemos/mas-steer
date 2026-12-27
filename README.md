@@ -1,5 +1,12 @@
 # MAS-Steer
 
+<!-- product-intro-video -->
+<a href="https://github.com/awdemos/mas-steer/releases/download/intro-video/awdemos-mas-steer-intro.mp4"><img src="https://github.com/awdemos/mas-steer/releases/download/intro-video/awdemos-mas-steer-preview.gif" alt="MAS-Steer intro video preview (click for full video with sound)" width="100%"></a>
+
+<p align="center"><a href="https://github.com/awdemos/mas-steer/releases/download/intro-video/awdemos-mas-steer-intro.mp4">Watch or download the intro video with sound (MP4)</a> | <a href="https://github.com/awdemos/mas-steer/releases/download/intro-video/awdemos-mas-steer-poster.jpg">Poster image</a></p>
+<!-- /product-intro-video -->
+
+
 MAS-Steer is a Rust workspace that searches for small edits to the internal activations of a frozen language model, instead of retraining the model. Each candidate edit is scored against the behavior it is supposed to change and against how much it damages unrelated behavior.
 
 This repository implements the system described in the paper at
