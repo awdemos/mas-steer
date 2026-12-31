@@ -1,5 +1,7 @@
 # MAS-Steer
 
+[![Sponsor on GitHub](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/awdemos)
+
 MAS-Steer is a Rust workspace that searches for small edits to the internal activations of a frozen language model, instead of retraining the model. Each candidate edit is scored against the behavior it is supposed to change and against how much it damages unrelated behavior.
 
 This repository implements the system described in the paper at
